@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Money Command" />
+  <title>Money Command</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="brand">
+            <div class="brand-icon">$</div>
+            <div>
+              <h1>Money Command</h1>
+              <p>Track every cent</p>
+            </div>
+          </div>
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle menu">☰</button>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+          <button class="nav-btn" data-view="transactions">Transactions</button>
+          <button class="nav-btn" data-view="accounts">Accounts</button>
+          <button class="nav-btn" data-view="goals">Savings Goals</button>
+          <button class="nav-btn" data-view="debt">Debt</button>
+          <button class="nav-btn" data-view="budget">Budget Limits</button>
+          <button class="nav-btn" data-view="recurring">Recurring</button>
+          <button class="nav-btn" data-view="reports">Reports</button>
+          <button class="nav-btn" data-view="settings">Settings</button>
+        </nav>
+      </div>
+
+      <div class="side-footer">
+        <div class="device-pill" id="devicePill">Checking device...</div>
+        <p>Phone friendly and desktop friendly. Data saves in this browser.</p>
+        <div class="side-actions">
+          <button id="installBtn" class="ghost-btn hidden">Install App</button>
+          <button id="exportDataBtn" class="ghost-btn">Export Data</button>
+          <label class="ghost-btn file-label">
+            Import Data
+            <input type="file" id="importDataInput" accept="application/json" hidden>
+          </label>
+          <button id="seedDemoBtn" class="ghost-btn">Load Demo</button>
+          <button id="lockNowBtn" class="ghost-btn">Lock Now</button>
+          <button id="resetDataBtn" class="danger-btn">Reset All</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Dashboard</h2>
+          <p id="dateLabel"></p>
+        </div>
+        <div class="topbar-right">
+          <div class="pill" id="summaryPill">Weekly pay, transfers, savings, recurring bills, and goals</div>
+        </div>
+      </header>
+
+      <section id="dashboard" class="view active">
+        <div class="cards-grid cards-grid-6">
+          <div class="stat-card positive"><span>Total Income</span><strong id="totalIncome">$0.00</strong><small>all income logged</small></div>
+          <div class="stat-card negative"><span>Total Spending</span><strong id="totalSpending">$0.00</strong><small>all expenses logged</small></div>
+          <div class="stat-card neutral"><span>Net Cash Flow</span><strong id="netCashFlow">$0.00</strong><small>income minus spending</small></div>
+          <div class="stat-card accent"><span>Total Saved</span><strong id="totalSaved">$0.00</strong><small>money in savings accounts</small></div>
+          <div class="stat-card"><span>Net Worth</span><strong id="netWorth">$0.00</strong><small>cash minus debt</small></div>
+          <div class="stat-card"><span>Projected 30 Days</span><strong id="forecast30">$0.00</strong><small>cash after recurring</small></div>
+        </div>
+
+        <div class="panel quick-add-panel">
+          <div class="section-head wrap">
+            <div>
+              <h3>Quick Add Buttons</h3>
+              <p>Fast buttons so you actually use it every day</p>
+            </div>
+            <div class="inline-actions">
+              <button class="ghost-btn small-btn" id="openQuickConfigBtn">Edit Quick Buttons</button>
+            </div>
+          </div>
+          <div id="quickButtons" class="quick-buttons"></div>
+        </div>
+
+        <div class="panel two-col-layout">
+          <div>
+            <div class="section-head">
+              <h3>Add Transaction</h3>
+              <p>Income, expense, or transfer between accounts</p>
+            </div>
+            <form id="transactionForm" class="form-grid">
+              <div>
+                <label>Description</label>
+                <input type="text" id="description" placeholder="Paycheck, gas, gym, move to savings..." required>
+              </div>
+              <div>
+                <label>Amount</label>
+                <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+              </div>
+              <div>
+                <label>Type</label>
+                <select id="type">
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label>Category</label>
+                <select id="category"></select>
+              </div>
+              <div id="singleAccountWrap">
+                <label>Account</label>
+                <select id="account"></select>
+              </div>
+              <div id="transferFromWrap" class="hidden">
+                <label>Transfer From</label>
+                <select id="transferFrom"></select>
+              </div>
+              <div id="transferToWrap" class="hidden">
+                <label>Transfer To</label>
+                <select id="transferTo"></select>
+              </div>
+              <div>
+                <label>Date</label>
+                <input type="date" id="transactionDate" required>
+              </div>
+              <div>
+                <label>Goal Bucket</label>
+                <select id="goalLink">
+                  <option value="">No goal bucket</option>
+                </select>
+              </div>
+              <div class="full-width">
+                <label>Notes</label>
+                <input type="text" id="notes" placeholder="optional note">
+              </div>
+              <div class="full-width actions-row">
+                <button type="submit" class="primary-btn">Save Transaction</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="section-head">
+              <h3>Recent Transactions</h3>
+              <p>Deleting a mistake automatically fixes balances</p>
+            </div>
+            <div id="recentTransactions" class="transaction-list"></div>
+          </div>
+        </div>
+
+        <div class="cards-grid lower-grid">
+          <div class="panel">
+            <div class="section-head"><h3>Account Balances</h3></div>
+            <div id="accountBalances" class="stack-list"></div>
+          </div>
+          <div class="panel">
+            <div class="section-head"><h3>Goal Progress</h3></div>
+            <div id="goalProgress" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="transactions" class="view">
+        <div class="panel">
+          <div class="section-head wrap">
+            <div>
+              <h3>All Transactions</h3>
+              <p>Delete any mistake and the app recalculates everything</p>
+            </div>
+            <div class="filters-row">
+              <input type="text" id="searchTransactions" placeholder="Search description or notes">
+              <select id="filterType">
+                <option value="all">All Types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+                <option value="transfer">Transfer</option>
+              </select>
+              <select id="filterCategory"><option value="all">All Categories</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Description</th><th>Type</th><th>Category</th><th>Account / Route</th><th>Amount</th><th>Goal</th><th>Notes</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="transactionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="accounts" class="view">
+        <div class="three-col-grid">
+          <div class="panel">
+            <div class="section-head">
+              <h3>Add Account</h3>
+              <p>Examples: Chase Checking, Wells Fargo Savings, Ally Savings</p>
+            </div>
+            <form id="accountForm" class="form-grid compact">
+              <div><label>Name</label><input type="text" id="accountName" placeholder="Chase Checking" required></div>
+              <div><label>Type</label>
+                <select id="accountType">
+                  <option value="checking">Checking</option>
+                  <option value="savings">Savings</option>
+                  <option value="cash">Cash</option>
+                  <option value="credit">Credit Card</option>
+                  <option value="debt">Debt</option>
+                </select>
+              </div>
+              <div><label>Starting Balance</label><input type="number" step="0.01" id="startingBalance" placeholder="0.00" required></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Add Account</button></div>
+            </form>
+          </div>
+          <div class="panel span-2">
+            <div class="section-head"><h3>Your Accounts</h3><p>Transfers move money from one account to another</p></div>
+            <div id="accountsList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="goals" class="view">
+        <div class="three-col-grid">
+          <div class="panel">
+            <div class="section-head">
+              <h3>Add Savings Goal</h3>
+              <p>Truck fund, emergency fund, flight school fund</p>
+            </div>
+            <form id="goalForm" class="form-grid compact">
+              <div><label>Goal Name</label><input type="text" id="goalName" placeholder="Truck Fund" required></div>
+              <div><label>Target Amount</label><input type="number" step="0.01" id="goalTarget" placeholder="3000" required></div>
+              <div><label>Saved So Far</label><input type="number" step="0.01" id="goalSaved" placeholder="0" required></div>
+              <div><label>Weekly Contribution</label><input type="number" step="0.01" id="goalWeekly" placeholder="100"></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Add Goal</button></div>
+            </form>
+          </div>
+          <div class="panel span-2">
+            <div class="section-head"><h3>Goal Progress</h3><p>Link transfers or transactions to a goal bucket</p></div>
+            <div id="goalsList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="debt" class="view">
+        <div class="three-col-grid">
+          <div class="panel">
+            <div class="section-head"><h3>Add Debt</h3><p>Track balances, minimums, and extra payments</p></div>
+            <form id="debtForm" class="form-grid compact">
+              <div><label>Debt Name</label><input type="text" id="debtName" placeholder="Credit Card" required></div>
+              <div><label>Current Balance</label><input type="number" step="0.01" id="debtBalance" required></div>
+              <div><label>Interest Rate %</label><input type="number" step="0.01" id="debtRate" placeholder="0"></div>
+              <div><label>Minimum Monthly Payment</label><input type="number" step="0.01" id="debtMinimum" placeholder="0"></div>
+              <div><label>Extra Weekly Payment</label><input type="number" step="0.01" id="debtExtra" placeholder="0"></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Add Debt</button></div>
+            </form>
+          </div>
+          <div class="panel span-2">
+            <div class="section-head"><h3>Debt Payoff Tracker</h3><p>Shows progress and rough payoff timeline</p></div>
+            <div id="debtList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="budget" class="view">
+        <div class="three-col-grid">
+          <div class="panel">
+            <div class="section-head"><h3>Add Weekly Budget</h3><p>Set your target spend by category</p></div>
+            <form id="budgetForm" class="form-grid compact">
+              <div><label>Category</label><select id="budgetCategory"></select></div>
+              <div><label>Weekly Limit</label><input type="number" step="0.01" id="budgetLimit" placeholder="100" required></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Save Budget</button></div>
+            </form>
+          </div>
+          <div class="panel span-2">
+            <div class="section-head"><h3>Weekly Budget Status</h3><p>Alerts show when you are getting close to the limit</p></div>
+            <div id="budgetList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="recurring" class="view">
+        <div class="three-col-grid">
+          <div class="panel">
+            <div class="section-head"><h3>Add Recurring Transaction</h3><p>Weekly paycheck, monthly gym, iCloud, bills</p></div>
+            <form id="recurringForm" class="form-grid compact">
+              <div><label>Description</label><input type="text" id="recurringDescription" placeholder="Weekly paycheck" required></div>
+              <div><label>Amount</label><input type="number" step="0.01" min="0.01" id="recurringAmount" required></div>
+              <div><label>Type</label>
+                <select id="recurringType">
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+              <div><label>Category</label><select id="recurringCategory"></select></div>
+              <div id="recurringSingleAccountWrap"><label>Account</label><select id="recurringAccount"></select></div>
+              <div id="recurringFromWrap" class="hidden"><label>Transfer From</label><select id="recurringFrom"></select></div>
+              <div id="recurringToWrap" class="hidden"><label>Transfer To</label><select id="recurringTo"></select></div>
+              <div><label>Frequency</label>
+                <select id="recurringFrequency">
+                  <option value="weekly">Weekly</option>
+                  <option value="biweekly">Biweekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </div>
+              <div><label>Start Date</label><input type="date" id="recurringStart" required></div>
+              <div><label>Goal Bucket</label><select id="recurringGoalLink"><option value="">No goal bucket</option></select></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Save Recurring</button></div>
+            </form>
+          </div>
+          <div class="panel span-2">
+            <div class="section-head"><h3>Recurring Schedule</h3><p>Run due items with one tap or auto-run when you open the app</p></div>
+            <div class="inline-actions bottom-gap">
+              <button id="runRecurringBtn" class="primary-btn">Run Due Recurring</button>
+            </div>
+            <div id="recurringList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports" class="view">
+        <div class="cards-grid report-top-grid">
+          <div class="panel"><div class="section-head"><h3>This Month</h3></div><div id="monthSummary" class="report-box"></div></div>
+          <div class="panel"><div class="section-head"><h3>This Week</h3></div><div id="weekSummary" class="report-box"></div></div>
+        </div>
+
+        <div class="cards-grid report-top-grid">
+          <div class="panel"><div class="section-head"><h3>30 Day Forecast</h3><p>Uses recurring income and bills</p></div><div id="forecastBox" class="report-box"></div></div>
+          <div class="panel"><div class="section-head"><h3>Paycheck Split Plan</h3><p>Set weekly money buckets for your check</p></div>
+            <form id="splitForm" class="form-grid compact compact-grid-2">
+              <div><label>Truck Fund / week</label><input type="number" step="0.01" id="splitTruck" placeholder="200"></div>
+              <div><label>Emergency / week</label><input type="number" step="0.01" id="splitEmergency" placeholder="100"></div>
+              <div><label>Flight School / week</label><input type="number" step="0.01" id="splitFlight" placeholder="150"></div>
+              <div><label>Debt / week</label><input type="number" step="0.01" id="splitDebt" placeholder="100"></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Save Split</button></div>
+            </form>
+            <div id="splitSummary" class="stack-list top-gap"></div>
+          </div>
+        </div>
+
+        <div class="cards-grid lower-grid">
+          <div class="panel">
+            <div class="section-head"><h3>Spending by Category</h3><p>Pie chart from expenses only</p></div>
+            <div class="chart-wrap"><canvas id="spendingChart" width="420" height="420"></canvas></div>
+          </div>
+          <div class="panel"><div class="section-head"><h3>Category Breakdown</h3></div><div id="categoryReport" class="stack-list"></div></div>
+        </div>
+      </section>
+
+      <section id="settings" class="view">
+        <div class="three-col-grid">
+          <div class="panel">
+            <div class="section-head"><h3>Add Category</h3><p>Custom categories that match your life</p></div>
+            <form id="categoryForm" class="form-grid compact">
+              <div><label>Category Name</label><input type="text" id="newCategory" placeholder="Truck Repairs" required></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Add Category</button></div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="section-head"><h3>Quick Button Setup</h3><p>Add buttons like +$20 gas or +$200 job income</p></div>
+            <form id="quickButtonForm" class="form-grid compact">
+              <div><label>Button Label</label><input type="text" id="quickLabel" placeholder="+$20 Gas" required></div>
+              <div><label>Description</label><input type="text" id="quickDescription" placeholder="Gas"></div>
+              <div><label>Amount</label><input type="number" step="0.01" min="0.01" id="quickAmount" required></div>
+              <div><label>Type</label><select id="quickType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+              <div><label>Category</label><select id="quickCategory"></select></div>
+              <div><label>Account</label><select id="quickAccount"></select></div>
+              <div class="full-width actions-row"><button type="submit" class="primary-btn">Save Quick Button</button></div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="section-head"><h3>How to use it on your phone</h3><p>This works like an app when saved to your home screen</p></div>
+            <div class="stack-list">
+              <div class="item-card"><strong>iPhone</strong><div class="item-sub">Open the site in Safari, tap Share, then tap Add to Home Screen.</div></div>
+              <div class="item-card"><strong>Android</strong><div class="item-sub">Open the site in Chrome, tap the browser menu, then tap Add to Home screen or Install app.</div></div>
+              <div class="item-card"><strong>Important</strong><div class="item-sub">To make it act like a real app with install prompts and full screen, host the folder online instead of just opening the file locally.</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="section-head"><h3>Privacy Lock</h3><p>Good for keeping random people out if they open your site on your phone or computer</p></div>
+            <form id="privacyForm" class="form-grid compact">
+              <div><label>Owner Name</label><input type="text" id="ownerName" placeholder="Kaleb"></div>
+              <div><label>4 digit PIN</label><input type="password" id="privacyPin" inputmode="numeric" maxlength="12" placeholder="1234"></div>
+              <div><label>Auto lock after</label>
+                <select id="autoLockMinutes">
+                  <option value="5">5 minutes</option>
+                  <option value="10">10 minutes</option>
+                  <option value="15" selected>15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">60 minutes</option>
+                </select>
+              </div>
+              <div class="full-width actions-row">
+                <button type="submit" class="primary-btn">Save Privacy Lock</button>
+                <button type="button" id="removePrivacyBtn" class="ghost-btn">Remove Lock</button>
+              </div>
+            </form>
+            <div class="stack-list top-gap">
+              <div class="item-card"><strong>Status</strong><div class="item-sub" id="privacyStatus">No privacy lock set yet.</div></div>
+              <div class="item-card"><strong>Heads up</strong><div class="item-sub">This is a solid privacy wall for casual access on your device, but it is not the same as a real server login. If you ever host this publicly and want true protection, we would add real authentication later.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="emptyStateTemplate"><div class="empty-state">Nothing here yet.</div></template>
+  <script src="script.js"></script>
+</body>
+</html>
